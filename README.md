@@ -2,19 +2,29 @@
 
 **An interactive React playground built directly into Visual Studio Code.**
 
-React Notebook lets you write and run React components inside notebook-style cells and instantly see the rendered UI below your code.
+React Notebook lets you write React components in notebook-style cells, run them instantly, and see the rendered UI directly below your code.
 
-No project setup. No Vite. No Webpack. No `npm install`. Just create a notebook, write a component, and run it.
+No project setup. No Vite. No Webpack. No `npm install`. Create a notebook, write a component, and run it.
+
+<div align="center">
+  <img
+    src="https://raw.githubusercontent.com/kgcodex/react-notebook/main/Preview.gif"
+    alt="React Notebook Preview"
+    width="700"
+  />
+</div>
 
 ## ✨ Features
 
-- ⚡ **Zero Configuration** — Start writing JSX or TSX immediately without creating a React project.
-- 📓 **Notebook Experience** — Build and preview React components directly inside VS Code notebook cells.
-- ⚛️ **Interactive React Components** — Use state, event handlers, and other React features just like you would in a regular React application.
-- 🔷 **JSX & TSX Support** — Write components using JavaScript, TypeScript, JSX, or TSX syntax.
-- 🎨 **Tailwind CSS Support** — Use Tailwind utility classes directly in your components with no configuration required.
-- 🔒 **Isolated Cells** — Each cell runs independently, making it easy to experiment without affecting other cells.
-- 🚀 **Fast Transpilation** — JSX and TypeScript syntax are transformed instantly using Sucrase.
+- ⚡ **Zero Configuration** — Start writing JSX or TSX without creating a React project.
+- 📓 **Notebook Experience** — Combine Markdown notes with interactive React components in a single file.
+- ⚛️ **Interactive React Components** — Use state, effects, event handlers, forms, browser APIs, Canvas, and other React features.
+- 🔷 **JSX & TSX Support** — Write components using JSX or TypeScript JSX syntax.
+- 🎨 **Tailwind CSS Support** — Use Tailwind utility classes directly with no configuration required.
+- 🧩 **Independent Cells** — Each code cell is compiled and mounted independently, making experiments self-contained.
+- 🚀 **Fast Transpilation** — JSX and TypeScript syntax are transformed using Sucrase.
+- 🐛 **Inline Runtime Errors** — React rendering errors are displayed directly in the cell output.
+- 📚 **Built-in Examples** — Explore ready-to-run examples covering React concepts and browser APIs.
 
 ## 🚀 Getting Started
 
@@ -26,6 +36,22 @@ Create a new file with either of these extensions:
 .reactbook
 .rnb
 ```
+
+or
+
+Open the VS Code Command Palette with:
+
+```text
+Ctrl + Shift + P
+```
+
+Then run:
+
+```text
+React Notebook: Create New React Notebook
+```
+
+A new notebook will be created with starter content to help you begin experimenting immediately.
 
 VS Code will automatically open the file as a React Notebook.
 
@@ -62,6 +88,30 @@ Tailwind CSS utility classes
 🔷 TypeScript Support
 
 React Notebook supports TypeScript syntax directly inside cells:
+
+## 📚 Explore Examples
+
+Want to see what React Notebook can do?
+
+Open the Command Palette and run:
+
+```
+React Notebook: Create Example React Notebook
+```
+
+The example notebook contains interactive demonstrations of concepts such as:
+
+State and event handling
+Components and props
+Forms and controlled inputs
+React effects
+Async API requests
+Browser APIs
+Canvas
+Animations
+Tailwind CSS
+
+You can edit and experiment with every example directly inside the notebook.
 
 ```tsx
 interface GreetingProps {

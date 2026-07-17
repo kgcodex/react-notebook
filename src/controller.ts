@@ -1,85 +1,121 @@
 import * as vscode from "vscode";
 import { transform } from "sucrase";
 
-export class ReactNotebookController {
-  readonly controllerId = "react-notebook-controller";
-  readonly notebookType = "react-notebook";
-  readonly label = "React Runtime";
+interface ReactNotebookPayload {
+  compiledCode: string;
+}
 
-  readonly supportedLanguages = ["javascriptreact", "typescriptreact"];
+export class ReactNotebookController implements vscode.Disposable {
+  private readonly controllerId = "react-notebook-controller";
+  private readonly notebookType = "react-notebook";
+  private readonly label = "React Runtime";
 
-  private readonly _controller: vscode.NotebookController;
-  private _executionOrder = 0;
+  private readonly supportedLanguages = ["javascriptreact", "typescriptreact"];
+
+  private readonly controller: vscode.NotebookController;
+
+  private executionOrder = 0;
 
   constructor() {
-    // Register the controller with vs code
-    this._controller = vscode.notebooks.createNotebookController(
+    this.controller = vscode.notebooks.createNotebookController(
       this.controllerId,
       this.notebookType,
       this.label,
     );
 
-    // configure capabilities
-    this._controller.supportedLanguages = this.supportedLanguages;
-    this._controller.supportsExecutionOrder = true;
+    this.controller.supportedLanguages = this.supportedLanguages;
+    this.controller.supportsExecutionOrder = true;
 
-    // bind
-    this._controller.executeHandler = this._executeAll.bind(this);
+    this.controller.executeHandler = this.executeCells.bind(this);
   }
 
-  dispose() {
-    this._controller.dispose();
+  dispose(): void {
+    this.controller.dispose();
   }
 
-  // Handle multiple cell
-  private async _executeAll(
-    cells: vscode.NotebookCell[],
-    _notebook: vscode.NotebookDocument,
-    _controller: vscode.NotebookController,
-  ): Promise<void> {
-    for (let cell of cells) {
-      await this._doExecution(cell);
+  /**
+   * Execute all cells requested by VS Code.
+   *
+   * Cells are intentionally executed independently.
+   */
+  private async executeCells(cells: vscode.NotebookCell[]): Promise<void> {
+    for (const cell of cells) {
+      await this.executeCell(cell);
     }
   }
 
-  // Handle actual execution of a single cell
-  private async _doExecution(cell: vscode.NotebookCell): Promise<void> {
-    // Tell VS Code the cell is running (adds the spinning loading icon)
-    const execution = this._controller.createNotebookCellExecution(cell);
-    execution.executionOrder = ++this._executionOrder;
+  /**
+   * Execute a single React notebook cell.
+   */
+  private async executeCell(cell: vscode.NotebookCell): Promise<void> {
+    const execution = this.controller.createNotebookCellExecution(cell);
+
+    execution.executionOrder = ++this.executionOrder;
     execution.start(Date.now());
 
-    // raw code written by the user
-    const rawCode = cell.document.getText();
-
     try {
-      // Transpile JSX/TSX
+      /*
+       * Check cancellation before doing any work.
+       */
+      if (execution.token.isCancellationRequested) {
+        execution.end(undefined, Date.now());
+        return;
+      }
+
+      const rawCode = cell.document.getText();
+
+      if (!rawCode.trim()) {
+        await execution.replaceOutput([]);
+        execution.end(true, Date.now());
+        return;
+      }
+
+      const transforms: ("typescript" | "jsx")[] =
+        cell.document.languageId === "typescriptreact"
+          ? ["typescript", "jsx"]
+          : ["jsx"];
+
       const compiled = transform(rawCode, {
-        transforms: ["typescript", "jsx"],
+        transforms,
         jsxRuntime: "classic",
         production: true,
       });
-      // Package the code into a payload
-      const payload = {
+
+      /*
+       * The cell could have been cancelled while processing.
+       *
+       * Sucrase itself is synchronous, so cancellation cannot
+       * interrupt transform(), but we can avoid publishing its result.
+       */
+      if (execution.token.isCancellationRequested) {
+        execution.end(undefined, Date.now());
+        return;
+      }
+
+      const payload: ReactNotebookPayload = {
         compiledCode: compiled.code,
-        cellId: cell.document.uri.toString() + cell.index,
       };
 
-      // Convert the payload to bytes and assign our custom MIME type
-      const outputItem = new vscode.NotebookCellOutputItem(
-        Buffer.from(JSON.stringify(payload)),
+      const outputItem = vscode.NotebookCellOutputItem.json(
+        payload,
         "application/vnd.reactbook",
       );
 
       const output = new vscode.NotebookCellOutput([outputItem]);
+
       await execution.replaceOutput([output]);
 
       execution.end(true, Date.now());
-    } catch (err: any) {
-      const errorOutput = new vscode.NotebookCellOutput([
-        vscode.NotebookCellOutputItem.error(err),
+    } catch (error) {
+      const normalizedError =
+        error instanceof Error ? error : new Error(String(error));
+
+      const output = new vscode.NotebookCellOutput([
+        vscode.NotebookCellOutputItem.error(normalizedError),
       ]);
-      await execution.replaceOutput([errorOutput]);
+
+      await execution.replaceOutput([output]);
+
       execution.end(false, Date.now());
     }
   }

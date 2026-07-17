@@ -1,0 +1,22 @@
+[
+  {
+    "kind": 1,
+    "languageId": "markdown",
+    "value": "# React Notebook\n"
+  },
+  {
+    "kind": 1,
+    "languageId": "markdown",
+    "value": "Write your notes in Markdown cells and experiment with React in code cells.\n"
+  },
+  {
+    "kind": 2,
+    "languageId": "javascriptreact",
+    "value": "export default function App() {\n  return (\n    <div className=\"p-6\">\n      <h1 className=\"text-2xl font-bold\">Hello React Notebook!</h1>\n    </div>\n  );\n}\n"
+  },
+  {
+    "kind": 2,
+    "languageId": "javascriptreact",
+    "value": ""
+  }
+]
